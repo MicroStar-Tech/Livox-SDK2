@@ -99,8 +99,12 @@ void GeneralCommandHandler::Destory() {
   device_manager_ = nullptr;
   comm_port_.reset(nullptr);
   {
+    // PushLivoxDirectLidarStateInfo() calls the callback under this mutex, on the command IO thread, which goes on
+    // after LivoxLidarSdkUninit(). Cleared here, it isn't called any more once this returns.
     std::lock_guard<std::mutex> lock(dev_type_mutex_);
     device_dev_type_.clear();
+    livox_direct_lidar_state_info_cb_ = nullptr;
+    livox_direct_lidar_state_info_client_data_ = nullptr;
   }
 
   {

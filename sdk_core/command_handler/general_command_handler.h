@@ -101,6 +101,8 @@ class GeneralCommandHandler : public noncopyable {
   }
 
   void SetLivoxDirectLidarStateInfoCallback(LivoxDirectLidarStateInfoCallback cb, void* client_data) {
+    // PushLivoxDirectLidarStateInfo() reads both under this mutex: it never sees one without the other
+    std::lock_guard<std::mutex> lock(dev_type_mutex_);
     livox_direct_lidar_state_info_cb_ = cb;
     livox_direct_lidar_state_info_client_data_ = client_data;
   }

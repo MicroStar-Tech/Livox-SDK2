@@ -85,8 +85,11 @@ void HapCommandHandler::OnCommandAck(uint32_t handle, const Command &command) {
 void HapCommandHandler::OnCommandCmd(const uint32_t handle, uint16_t lidar_port, const Command& command) {
   if (command.packet.cmd_id == kCommandIDLidarPushMsg && lidar_port == kHAPPushMsgPort) {
     std::string info_str;
-    DirectLidarStateInfo state_info;
-    ParseLidarStateInfo::Parse(command.packet, state_info, info_str);
+    DirectLidarStateInfo state_info{};
+    if (!ParseLidarStateInfo::Parse(command.packet, state_info, info_str)) {
+      LOG_ERROR("Parse the state info failed, the handle:{}", handle);
+      return;
+    }
     GeneralCommandHandler::GetInstance().PushLivoxDirectLidarStateInfo(handle, state_info);
     GeneralCommandHandler::GetInstance().PushLivoxLidarInfo(handle, info_str);
   }
