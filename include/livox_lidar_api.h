@@ -103,7 +103,9 @@ void SetLivoxLidarImuDataCallback(LivoxLidarImuDataCallback cb, void* client_dat
 void SetLivoxLidarInfoCallback(LivoxLidarInfoCallback cb, void* client_data);
 
 /**
- * Set the callback to receive direct LIDAR Status Info.
+ * Set the callback to receive direct LIDAR Status Info. A field that a message doesn't hold is zero, and a message that
+ * can't be parsed is dropped. Once this or LivoxLidarSdkUninit() returns, the former callback isn't running and won't be
+ * called again, so its client data may go. Don't call either of them from the callback.
  * @param cb                     callback to receive Status Info.
  * @param client_data            user data associated with the command.
  */
